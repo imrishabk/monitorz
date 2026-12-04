@@ -2,21 +2,23 @@ package db
 
 import (
 	"context"
-	"log"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func Connect(connStr string) *pgxpool.Pool {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
+func Connect(ctx context.Context, connStr string) (*pgxpool.Pool, error) {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
+
 	pool, err := pgxpool.New(ctx, connStr)
 	if err != nil {
-		log.Fatal("failed to create a new database pool", "connection_string=", connStr)
+		return nil, fmt.Errorf("create pool: %w", err)
 	}
 	if err := pool.Ping(ctx); err != nil {
-		log.Fatal("failed to ping database after pool creation")
+		pool.Close()
+		return nil, fmt.Errorf("ping database: %w", err)
 	}
-	return pool
+	return pool, nil
 }

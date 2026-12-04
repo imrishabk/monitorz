@@ -4,6 +4,6 @@ import (
 	"os"
 )
 
-func GetDBConnection() string {
-	return os.Getenv("DB_CONNECTION")
+func GetDatabaseURL() string {
+	return os.Getenv("DATABASE_URL")
 }

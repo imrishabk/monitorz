@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -17,8 +18,12 @@ func init() {
 }
 
 func main() {
-	connStr := config.GetDBConnection()
-	pool := db.Connect(connStr)
+	connStr := config.GetDatabaseURL()
+	pool, err := db.Connect(context.Background(), connStr)
+	if err != nil {
+		log.Fatalf("database: %v", err)
+	}
+	defer pool.Close()
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
