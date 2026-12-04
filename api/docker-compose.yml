@@ -9,11 +9,23 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U monitor -d monitor"]
       interval: 5s
       timeout: 3s
       retries: 10
+  migrate:
+    image: migrate/migrate:4
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/migrations:ro
+    entrypoint:
+      - migrate
+      - -path=/migrations
+      - -database=postgres://monitor:${POSTGRES_PASSWORD:-devpass}@postgres:5432/monitor?sslmode=disable
+    command: ["up"]
 volumes:
   pgdata:
